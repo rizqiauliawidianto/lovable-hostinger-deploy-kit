@@ -1,0 +1,1870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lovable to GitHub to Hostinger Deploy Kit | Rizqi Aulia Widianto</title>
+  <meta name="description" content="Fix blank pages and 404 errors when deploying a Lovable GitHub repository to Hostinger. Generate working GitHub Actions YAML, .htaccess, and safe handoff specs.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%235b21b6'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='monospace' font-size='14' font-weight='700' fill='%23ffffff'%3ERW%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #f1f5f9;
+      --bg-code: #0f172a;
+      --bg-code-bar: #1e293b;
+      --bg-amber: #fff7ed;
+      --border-hair: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --border-amber: #fdba74;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #475569;
+      --text-amber: #7c2d12;
+      --text-code: #f8fafc;
+      --accent: #5b21b6;
+      --accent-hover: #4c1d95;
+      --accent-soft: #f5f3ff;
+      --accent-border: #c4b5fd;
+      --success-bg: #ecfdf5;
+      --success-text: #065f46;
+      --success-border: #6ee7b7;
+      --danger-bg: #fef2f2;
+      --danger-text: #991b1b;
+      --danger-border: #fca5a5;
+      --topbar-h: 60px;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --radius: 8px;
+      --radius-sm: 6px;
+    }
+
+    [hidden] {
+      display: none !important;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: calc(var(--topbar-h) + 20px);
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--text-primary);
+      background-color: var(--bg-page);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    button, input, select {
+      font-family: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      height: var(--topbar-h);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-hair);
+    }
+
+    .topbar-inner {
+      max-width: 1400px;
+      height: 100%;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      min-height: 44px;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 6px;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sep {
+      color: var(--border-strong);
+      font-weight: 400;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border: 1px solid transparent;
+      white-space: nowrap;
+    }
+
+    .nav-pill:hover {
+      background: var(--bg-muted);
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 16px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+      text-decoration: none;
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-subtle);
+      border-color: var(--text-muted);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 10px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* 3-Column Documentation & Builder Shell */
+    .shell {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 236px minmax(0, 1fr) 300px;
+      align-items: start;
+    }
+
+    .left-rail {
+      position: sticky;
+      top: var(--topbar-h);
+      height: calc(100vh - var(--topbar-h));
+      overflow-y: auto;
+      padding: 28px 16px 32px 24px;
+      border-right: 1px solid var(--border-hair);
+    }
+
+    .rail-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0 0 8px 10px;
+    }
+
+    .left-nav {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin-bottom: 24px;
+    }
+
+    .left-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border-left: 2px solid transparent;
+    }
+
+    .left-link:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .left-link.is-active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      border-left-color: var(--accent);
+    }
+
+    .step-tag {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--text-muted);
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-muted);
+    }
+
+    .left-link.is-active .step-tag {
+      background: #ede9fe;
+      color: var(--accent);
+    }
+
+    .left-meta-box {
+      margin-top: 16px;
+      padding: 14px;
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+    }
+
+    .left-meta-box p {
+      margin: 0 0 8px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .left-meta-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Main Workspace */
+    .main-col {
+      min-width: 0;
+      max-width: 100%;
+      padding: 36px 40px 80px;
+    }
+
+    .doc-section {
+      min-width: 0;
+      max-width: 100%;
+      padding-bottom: 44px;
+      margin-bottom: 44px;
+      border-bottom: 1px solid var(--border-hair);
+    }
+
+    .doc-section:last-child {
+      border-bottom: none;
+      margin-bottom: 0;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      border-radius: 999px;
+      padding: 4px 12px;
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 14px;
+      font-size: 32px;
+      line-height: 1.2;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    h2 {
+      margin: 0 0 10px;
+      font-size: 22px;
+      line-height: 1.3;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+    }
+
+    h3 {
+      margin: 24px 0 10px;
+      font-size: 16px;
+      line-height: 1.4;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .lead {
+      margin: 0 0 24px;
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--text-secondary);
+      max-width: 68ch;
+    }
+
+    p {
+      margin: 0 0 14px;
+      color: var(--text-secondary);
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    /* Callouts (Cloudflare Pages benchmark pattern) */
+    .callout {
+      min-width: 0;
+      max-width: 100%;
+      padding: 16px 18px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border-amber);
+      border-left: 4px solid #c2410c;
+      background: var(--bg-amber);
+      margin: 20px 0;
+    }
+
+    .callout-title {
+      margin: 0 0 6px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-amber);
+    }
+
+    .callout p, .callout li {
+      font-size: 14px;
+      color: var(--text-amber);
+      margin: 0 0 6px;
+    }
+
+    .callout ul {
+      margin: 8px 0 0;
+      padding-left: 18px;
+    }
+
+    .callout li:last-child {
+      margin-bottom: 0;
+    }
+
+    /* Comparison Grid (Section 1 Diagnosis) */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin: 20px 0;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .compare-card {
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius);
+      background: var(--bg-page);
+      overflow: hidden;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .compare-head {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-hair);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .compare-head.is-broken {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border-bottom-color: var(--danger-border);
+    }
+
+    .compare-head.is-fixed {
+      background: var(--success-bg);
+      color: var(--success-text);
+      border-bottom-color: var(--success-border);
+    }
+
+    .badge-status {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid currentColor;
+      white-space: nowrap;
+    }
+
+    .tree-list {
+      list-style: none;
+      margin: 0;
+      padding: 14px 16px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.7;
+      color: var(--text-primary);
+    }
+
+    .tree-note {
+      font-family: var(--font-sans);
+      font-size: 12px;
+      color: var(--text-muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    /* Method Chooser (Netlify Docs benchmark pattern) */
+    .method-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin: 16px 0 20px;
+    }
+
+    .method-card {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      text-align: left;
+      width: 100%;
+      min-height: 88px;
+      padding: 14px 16px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      background: #ffffff;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .method-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-subtle);
+    }
+
+    .method-card.is-selected {
+      border-color: var(--accent);
+      box-shadow: inset 0 0 0 1px var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .method-title {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .method-desc {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Config Form Grid */
+    .config-panel {
+      min-width: 0;
+      max-width: 100%;
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      padding: 18px;
+      margin-bottom: 20px;
+    }
+
+    .field-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 16px;
+      min-width: 0;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .field-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .text-input, .select-input {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--text-primary);
+      font-size: 13.5px;
+      font-family: var(--font-mono);
+      text-overflow: ellipsis;
+    }
+
+    .toggle-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      max-width: 100%;
+      min-height: 44px;
+      padding: 8px 12px;
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+
+    .check-row:hover {
+      border-color: var(--border-strong);
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    /* Tabbed Code & Spec Window (Vercel Docs benchmark pattern) */
+    .artifact-box {
+      min-width: 0;
+      max-width: 100%;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #ffffff;
+    }
+
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      background: var(--bg-muted);
+      border-bottom: 1px solid var(--border-hair);
+    }
+
+    .tab-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+
+    .tab-btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.7);
+    }
+
+    .tab-btn[aria-selected="true"] {
+      background: #ffffff;
+      color: var(--accent);
+      border-color: var(--border-hair);
+      font-weight: 600;
+    }
+
+    .code-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .code-body {
+      width: 100%;
+      max-width: 100%;
+      background: var(--bg-code);
+      color: var(--text-code);
+      overflow-x: auto;
+      padding: 18px;
+    }
+
+    .code-body pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.65;
+      white-space: pre;
+      tab-size: 2;
+    }
+
+    /* Railway-style Hairline Secrets Table */
+    .artifact-box > div {
+      min-width: 0;
+      max-width: 100%;
+    }
+
+    .table-wrap {
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+      overflow-x: auto;
+      background: #ffffff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+      text-align: left;
+    }
+
+    th {
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-hair);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-hair);
+      color: var(--text-secondary);
+      vertical-align: top;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    code.inline-code {
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-muted);
+      color: var(--text-primary);
+      border: 1px solid var(--border-hair);
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+
+    /* Handoff Checklist Cards */
+    .checklist-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    .handoff-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      padding: 16px;
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius);
+      background: #ffffff;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .handoff-item:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-subtle);
+    }
+
+    .handoff-item.is-checked {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .handoff-item input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin-top: 2px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .handoff-body {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .handoff-title {
+      font-size: 14.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .handoff-desc {
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    /* Right Sticky Rail (TOC + Readiness Counter) */
+    .right-rail {
+      position: sticky;
+      top: var(--topbar-h);
+      height: calc(100vh - var(--topbar-h));
+      overflow-y: auto;
+      padding: 28px 24px 32px 20px;
+      border-left: 1px solid var(--border-hair);
+    }
+
+    .readiness-card {
+      padding: 18px;
+      border: 1px solid var(--border-hair);
+      border-radius: var(--radius);
+      background: var(--bg-subtle);
+      margin-bottom: 24px;
+    }
+
+    .readiness-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .readiness-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .readiness-count {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--accent);
+      background: #ede9fe;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border-hair);
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.2s ease;
+    }
+
+    .readiness-msg {
+      font-size: 12.5px;
+      color: var(--text-secondary);
+      margin: 0 0 14px;
+      line-height: 1.5;
+    }
+
+    .readiness-card .btn-primary {
+      width: 100%;
+    }
+
+    .toast-note {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+      color: var(--success-text);
+      font-size: 12.5px;
+      font-weight: 500;
+    }
+
+    .toc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .toc-link {
+      display: flex;
+      align-items: center;
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .toc-link:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    /* Responsive Breakpoints */
+    @media (max-width: 1180px) {
+      .shell {
+        grid-template-columns: 220px minmax(0, 1fr);
+      }
+      .right-rail {
+        position: static;
+        height: auto;
+        grid-column: 2;
+        border-left: none;
+        border-top: 1px solid var(--border-hair);
+        padding: 28px 32px;
+      }
+    }
+
+    @media (max-width: 900px) {
+      .topbar-actions .nav-pill {
+        display: none;
+      }
+      .mobile-menu-btn {
+        display: inline-flex;
+      }
+      .shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .left-rail {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--border-hair);
+        padding: 16px 20px;
+        display: none;
+      }
+      .left-rail.is-open {
+        display: block;
+      }
+      .right-rail {
+        grid-column: 1;
+        padding: 24px 20px;
+      }
+      .main-col {
+        padding: 24px 20px 44px;
+      }
+      .compare-grid,
+      .method-grid,
+      .field-grid,
+      .toggle-list {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      h1 {
+        font-size: 26px;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .topbar-inner {
+        padding: 0 16px;
+      }
+      .brand-sep,
+      .brand-sub,
+      .topbar-actions .btn-primary {
+        display: none;
+      }
+      .tree-list {
+        overflow-x: auto;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#overview" aria-label="Lovable Deploy Kit Home">
+        <span class="brand-mark" aria-hidden="true">RW</span>
+        <span class="brand-title">Rizqi Aulia Widianto</span>
+        <span class="brand-sep" aria-hidden="true">|</span>
+        <span class="brand-sub">Deploy Engineering</span>
+      </a>
+      <nav class="topbar-actions" aria-label="Primary sections">
+        <a class="nav-pill" href="#diagnosis">Root Cause</a>
+        <a class="nav-pill" href="#generator">Config Generator</a>
+        <a class="nav-pill" href="#secrets">Secrets Map</a>
+        <a class="nav-pill" href="#handoff">Handoff Checklist</a>
+        <a class="btn-primary" href="#generator">Build Workflow</a>
+        <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-expanded="false" aria-controls="leftRail">
+          Sections
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="left-rail" id="leftRail" aria-label="Documentation steps">
+      <p class="rail-group-title">Deployment Flow</p>
+      <nav class="left-nav">
+        <a class="left-link is-active" href="#overview" data-section-link="overview">
+          <span>Overview</span>
+          <span class="step-tag">00</span>
+        </a>
+        <a class="left-link" href="#diagnosis" data-section-link="diagnosis">
+          <span>Why It Breaks</span>
+          <span class="step-tag">01</span>
+        </a>
+        <a class="left-link" href="#generator" data-section-link="generator">
+          <span>Config Generator</span>
+          <span class="step-tag">02</span>
+        </a>
+        <a class="left-link" href="#secrets" data-section-link="secrets">
+          <span>Secrets &amp; Paths</span>
+          <span class="step-tag">03</span>
+        </a>
+        <a class="left-link" href="#handoff" data-section-link="handoff">
+          <span>Handoff Checklist</span>
+          <span class="step-tag">04</span>
+        </a>
+      </nav>
+
+      <div class="left-meta-box">
+        <p><strong>Stack Scope</strong><br>Lovable (Vite + React + TS) via GitHub Actions to Hostinger Apache or LiteSpeed.</p>
+        <p><strong>Deploy Rule</strong><br>Hostinger serves compiled <code class="inline-code">dist/</code> bundles, never raw <code class="inline-code">src/</code> files.</p>
+      </div>
+    </aside>
+
+    <main class="main-col">
+      <section class="doc-section" id="overview">
+        <span class="eyebrow">Lovable -&gt; GitHub -&gt; Hostinger Pipeline</span>
+        <h1>Deploy a Lovable GitHub Repository to Hostinger Without Blank Screens</h1>
+        <p class="lead">
+          Moving a Lovable project into GitHub exports raw TypeScript and React source code. Standard Hostinger Web Hosting expects a compiled static production folder (<code class="inline-code">dist/</code>) plus an Apache rewrite rule. Use this kit to inspect why direct file uploads break, generate your exact GitHub Actions workflow, and prepare safe handoff access in under five minutes.
+        </p>
+        <div class="hero-actions">
+          <a class="btn-primary" href="#generator">Generate Hostinger Workflow</a>
+          <a class="btn-secondary" href="#handoff">What Do You Need to Provide?</a>
+        </div>
+
+        <div class="callout" role="note" aria-label="Important hosting rule">
+          <p class="callout-title">Why copying GitHub files into Hostinger public_html shows a blank white page</p>
+          <p>
+            Inside a Lovable GitHub repo, the root <code class="inline-code">index.html</code> calls <code class="inline-code">&lt;script type="module" src="/src/main.tsx"&gt;&lt;/script&gt;</code>. Web browsers cannot run raw <code class="inline-code">.tsx</code> files directly, and Hostinger Shared Hosting does not compile Vite builds automatically. GitHub Actions must run <code class="inline-code">npm run build</code> first and upload only the generated <code class="inline-code">dist/</code> folder.
+          </p>
+        </div>
+      </section>
+
+      <section class="doc-section" id="diagnosis">
+        <h2>1. Plain-English Root Cause Diagnosis</h2>
+        <p>
+          Compare what GitHub stores right after connecting Lovable with what Hostinger needs inside <code class="inline-code">public_html/</code> to load your site and subpages reliably.
+        </p>
+
+        <div class="compare-grid">
+          <div class="compare-card">
+            <div class="compare-head is-broken">
+              <span>What GitHub Stores (Raw Source)</span>
+              <span class="badge-status">Breaks on Apache</span>
+            </div>
+            <ul class="tree-list">
+              <li><span class="tree-note">Uploading these files directly produces a blank screen or MIME error:</span></li>
+              <li>repo-root/</li>
+              <li>|- index.html (points to /src/main.tsx)</li>
+              <li>|- package.json (lists Vite &amp; React deps)</li>
+              <li>|- vite.config.ts</li>
+              <li>|- src/main.tsx (uncompiled TypeScript)</li>
+              <li>|- src/pages/...</li>
+              <li>|- Missing: dist/ &amp; .htaccess fallback</li>
+            </ul>
+          </div>
+
+          <div class="compare-card">
+            <div class="compare-head is-fixed">
+              <span>Hostinger Target (Compiled dist/)</span>
+              <span class="badge-status">Works on Live URL</span>
+            </div>
+            <ul class="tree-list">
+              <li><span class="tree-note">Built automatically via GitHub Actions on every push:</span></li>
+              <li>public_html/</li>
+              <li>|- index.html (rewritten to /assets/index-*.js)</li>
+              <li>|- .htaccess (routes /about &amp; /app to index.html)</li>
+              <li>|- favicon.ico &amp; robots.txt</li>
+              <li>|- assets/index-[hash].js (compiled bundle)</li>
+              <li>|- assets/index-[hash].css (compiled styles)</li>
+              <li>|- Zero TypeScript or node_modules uploaded</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="callout" role="note" aria-label="Three common failure points">
+          <p class="callout-title">Three failure modes fixed automatically by this pipeline</p>
+          <ul>
+            <li><strong>Blank white page on homepage:</strong> Fixed by running <code class="inline-code">npm ci &amp;&amp; npm run build</code> in GitHub Actions and syncing <code class="inline-code">./dist/</code> instead of the repo root.</li>
+            <li><strong>404 Not Found when refreshing subpages:</strong> Fixed by placing <code class="inline-code">public/.htaccess</code> so Vite copies it into <code class="inline-code">dist/.htaccess</code> for Apache routing.</li>
+            <li><strong>Blank screens or auth failures when using Supabase:</strong> Fixed by injecting <code class="inline-code">VITE_SUPABASE_URL</code> and <code class="inline-code">VITE_SUPABASE_PUBLISHABLE_KEY</code> during the build step, not after upload.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="doc-section" id="generator">
+        <h2>2. Interactive Hostinger Deploy Config Generator</h2>
+        <p>
+          Select your Hostinger plan and project features below. Both <code class="inline-code">.github/workflows/deploy-hostinger.yml</code> and <code class="inline-code">public/.htaccess</code> update immediately so you can copy or download working files with zero manual edits.
+        </p>
+
+        <div class="method-grid" role="radiogroup" aria-label="Hostinger hosting plan">
+          <button type="button" class="method-card is-selected" id="modeFtpBtn" data-mode="ftp" role="radio" aria-checked="true">
+            <span class="method-title">Shared or Business Web Hosting (FTPS)</span>
+            <span class="method-desc">Most common Hostinger plan. Uses hPanel FTP Accounts and SamKirkland/FTP-Deploy-Action on port 21.</span>
+          </button>
+          <button type="button" class="method-card" id="modeSshBtn" data-mode="ssh" role="radio" aria-checked="false">
+            <span class="method-title">Cloud or VPS Hosting (SSH + Rsync)</span>
+            <span class="method-desc">Fast atomic rsync over SSH keys for Cloud Startup, Cloud Professional, or KVM VPS plans.</span>
+          </button>
+        </div>
+
+        <div class="config-panel">
+          <div class="field-grid">
+            <div class="field-group">
+              <label class="field-label" for="targetDirSelect">Target Directory on Hostinger</label>
+              <select class="select-input" id="targetDirSelect">
+                <option value="public_html/">public_html/ (Main domain)</option>
+                <option value="domains/yourdomain.com/public_html/">domains/yourdomain.com/</option>
+                <option value="public_html/app/">public_html/app/ (Subfolder)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="branchInput">GitHub Branch to Deploy</label>
+              <input class="text-input" id="branchInput" type="text" value="main" autocomplete="off" spellcheck="false">
+            </div>
+          </div>
+
+          <div class="toggle-list" role="group" aria-label="Project integration options">
+            <label class="check-row" for="optSupabase">
+              <input type="checkbox" id="optSupabase" checked>
+              <span>Uses Supabase (inject VITE_SUPABASE env vars at build)</span>
+            </label>
+            <label class="check-row" for="optSpa">
+              <input type="checkbox" id="optSpa" checked>
+              <span>SPA Client Routing (React Router / Lovable pages)</span>
+            </label>
+            <label class="check-row" for="optStripe">
+              <input type="checkbox" id="optStripe">
+              <span>Uses Stripe Checkout (inject VITE_STRIPE_PUBLISHABLE_KEY)</span>
+            </label>
+            <label class="check-row" for="optStrictDelete">
+              <input type="checkbox" id="optStrictDelete">
+              <span>Preserve existing WordPress / PHP folders on server</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="artifact-box">
+          <div class="tab-bar">
+            <div class="tab-list" role="tablist" aria-label="Generated configuration files">
+              <button type="button" class="tab-btn" id="tabBtnYml" role="tab" aria-selected="true" aria-controls="panelYml">
+                deploy-hostinger.yml
+              </button>
+              <button type="button" class="tab-btn" id="tabBtnHtaccess" role="tab" aria-selected="false" aria-controls="panelHtaccess">
+                public/.htaccess
+              </button>
+              <button type="button" class="tab-btn" id="tabBtnSecrets" role="tab" aria-selected="false" aria-controls="panelSecrets">
+                GitHub Secrets Table
+              </button>
+            </div>
+            <div class="code-actions" id="codeActionButtons">
+              <button type="button" class="btn-secondary" id="copyActiveBtn">Copy File</button>
+              <button type="button" class="btn-primary" id="downloadActiveBtn">Download File</button>
+            </div>
+          </div>
+
+          <div id="panelYml" role="tabpanel" aria-labelledby="tabBtnYml">
+            <div class="code-body">
+              <pre id="ymlOutput"></pre>
+            </div>
+          </div>
+
+          <div id="panelHtaccess" role="tabpanel" aria-labelledby="tabBtnHtaccess" hidden>
+            <div class="code-body">
+              <pre id="htaccessOutput"></pre>
+            </div>
+          </div>
+
+          <div id="panelSecrets" role="tabpanel" aria-labelledby="tabBtnSecrets" hidden>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>GitHub Secret Name</th>
+                    <th>Where to Copy in Dashboard</th>
+                    <th>Example Format</th>
+                    <th>Scope</th>
+                  </tr>
+                </thead>
+                <tbody id="secretsPreviewBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <p id="copyFeedbackBanner" class="toast-note" hidden>Copied to clipboard.</p>
+      </section>
+
+      <section class="doc-section" id="secrets">
+        <h2>3. GitHub Secrets &amp; Credential Boundaries</h2>
+        <p>
+          Add these keys under <code class="inline-code">GitHub Repo -&gt; Settings -&gt; Secrets and variables -&gt; Actions -&gt; New repository secret</code>. Every secret stays encrypted inside GitHub Actions and is never visible in your public HTML or browser bundle (except intentional <code class="inline-code">VITE_*</code> public keys).
+        </p>
+
+        <div class="artifact-box">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Secret Key</th>
+                  <th>Source Location</th>
+                  <th>Safe Example Value</th>
+                  <th>Usage</th>
+                </tr>
+              </thead>
+              <tbody id="secretsMainBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="doc-section" id="handoff">
+        <h2>4. Safe Handoff Checklist: What Do You Need to Provide?</h2>
+        <p>
+          You never need to share your primary Hostinger account password or credit card dashboard. Tick each item below as you gather it to check your readiness score on the right rail and generate a clean handoff message.
+        </p>
+
+        <div class="checklist-stack">
+          <label class="handoff-item" id="handoffRow1" for="chkRepo">
+            <input type="checkbox" id="chkRepo" data-handoff-check="repo">
+            <span class="handoff-body">
+              <span class="handoff-title">1. GitHub Repository URL + Collaborator Access</span>
+              <p class="handoff-desc">
+                Share the GitHub repo link and add collaborator <code class="inline-code">rizqiauliawidianto</code> under <em>Repo Settings -&gt; Collaborators</em>. You retain 100% repo ownership and can revoke access right after go-live.
+              </p>
+            </span>
+          </label>
+
+          <label class="handoff-item" id="handoffRow2" for="chkHostinger">
+            <input type="checkbox" id="chkHostinger" data-handoff-check="hostinger">
+            <span class="handoff-body">
+              <span class="handoff-title">2. Scoped Hostinger Access (Account Sharing or Dedicated FTP)</span>
+              <p class="handoff-desc">
+                In Hostinger hPanel, either invite via <em>Account Sharing</em> (Manage Websites permission only) or create one scoped account in <em>Files -&gt; FTP Accounts</em> locked to <code class="inline-code">public_html</code>. Never send your main login password.
+              </p>
+            </span>
+          </label>
+
+          <label class="handoff-item" id="handoffRow3" for="chkEnv">
+            <input type="checkbox" id="chkEnv" data-handoff-check="env">
+            <span class="handoff-body">
+              <span class="handoff-title">3. Target Domain + Public Environment Keys (If Applicable)</span>
+              <p class="handoff-desc">
+                Confirm the exact live domain URL, whether any legacy WordPress folder must be preserved, and your public Supabase URL + Publishable Key if your Lovable app uses auth or database tables.
+              </p>
+            </span>
+          </label>
+        </div>
+      </section>
+    </main>
+
+    <aside class="right-rail" aria-label="Handoff readiness and page navigation">
+      <div class="readiness-card">
+        <div class="readiness-head">
+          <span class="readiness-title">Handoff Readiness</span>
+          <span class="readiness-count" id="readinessBadge">0 / 3</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0" id="readinessBarTrack">
+          <div class="progress-fill" id="readinessFill"></div>
+        </div>
+        <p class="readiness-msg" id="readinessStatusMsg">
+          Check the 3 items in Section 4 to prepare a complete, zero-password-risk handoff note.
+        </p>
+        <button type="button" class="btn-primary" id="copyHandoffBtn">Copy Ready-to-Send Handoff</button>
+        <div class="toast-note" id="handoffToast" hidden>Handoff summary copied.</div>
+      </div>
+
+      <p class="rail-group-title">On This Page</p>
+      <nav class="toc-list" aria-label="On this page">
+        <a class="toc-link" href="#overview">Why raw uploads fail</a>
+        <a class="toc-link" href="#diagnosis">GitHub src vs Hostinger dist</a>
+        <a class="toc-link" href="#generator">Workflow &amp; .htaccess builder</a>
+        <a class="toc-link" href="#secrets">GitHub Secrets reference</a>
+        <a class="toc-link" href="#handoff">What you need to provide</a>
+      </nav>
+    </aside>
+  </div>
+  <script>
+    (function () {
+      'use strict';
+
+      var state = {
+        mode: 'ftp',
+        activeTab: 'yml',
+        targetDir: 'public_html/',
+        branch: 'main',
+        useSupabase: true,
+        useSpa: true,
+        useStripe: false,
+        preserveLegacy: false,
+        handoff: {
+          repo: false,
+          hostinger: false,
+          env: false
+        }
+      };
+
+      var modeFtpBtn = document.getElementById('modeFtpBtn');
+      var modeSshBtn = document.getElementById('modeSshBtn');
+      var targetDirSelect = document.getElementById('targetDirSelect');
+      var branchInput = document.getElementById('branchInput');
+      var optSupabase = document.getElementById('optSupabase');
+      var optSpa = document.getElementById('optSpa');
+      var optStripe = document.getElementById('optStripe');
+      var optStrictDelete = document.getElementById('optStrictDelete');
+
+      var tabBtnYml = document.getElementById('tabBtnYml');
+      var tabBtnHtaccess = document.getElementById('tabBtnHtaccess');
+      var tabBtnSecrets = document.getElementById('tabBtnSecrets');
+      var panelYml = document.getElementById('panelYml');
+      var panelHtaccess = document.getElementById('panelHtaccess');
+      var panelSecrets = document.getElementById('panelSecrets');
+
+      var ymlOutput = document.getElementById('ymlOutput');
+      var htaccessOutput = document.getElementById('htaccessOutput');
+      var secretsPreviewBody = document.getElementById('secretsPreviewBody');
+      var secretsMainBody = document.getElementById('secretsMainBody');
+
+      var copyActiveBtn = document.getElementById('copyActiveBtn');
+      var downloadActiveBtn = document.getElementById('downloadActiveBtn');
+      var copyFeedbackBanner = document.getElementById('copyFeedbackBanner');
+      var codeActionButtons = document.getElementById('codeActionButtons');
+
+      var chkRepo = document.getElementById('chkRepo');
+      var chkHostinger = document.getElementById('chkHostinger');
+      var chkEnv = document.getElementById('chkEnv');
+      var handoffRows = {
+        repo: document.getElementById('handoffRow1'),
+        hostinger: document.getElementById('handoffRow2'),
+        env: document.getElementById('handoffRow3')
+      };
+
+      var readinessBadge = document.getElementById('readinessBadge');
+      var readinessBarTrack = document.getElementById('readinessBarTrack');
+      var readinessFill = document.getElementById('readinessFill');
+      var readinessStatusMsg = document.getElementById('readinessStatusMsg');
+      var copyHandoffBtn = document.getElementById('copyHandoffBtn');
+      var handoffToast = document.getElementById('handoffToast');
+
+      var mobileMenuBtn = document.getElementById('mobileMenuBtn');
+      var leftRail = document.getElementById('leftRail');
+      var leftLinks = document.querySelectorAll('.left-link');
+
+      function sanitizeBranch(raw) {
+        var cleaned = (raw || 'main').trim().replace(/[^a-zA-Z0-9._/-]/g, '');
+        return cleaned || 'main';
+      }
+
+      function normalizeDir(dir) {
+        var v = (dir || 'public_html/').trim();
+        if (!v.endsWith('/')) v += '/';
+        return v;
+      }
+
+      function buildYml() {
+        var branch = sanitizeBranch(state.branch);
+        var targetDir = normalizeDir(state.targetDir);
+        var envLines = [];
+        if (state.useSupabase) {
+          envLines.push('          VITE_SUPABASE_URL: ${{ secrets.VITE_SUPABASE_URL }}');
+          envLines.push('          VITE_SUPABASE_PUBLISHABLE_KEY: ${{ secrets.VITE_SUPABASE_PUBLISHABLE_KEY }}');
+        }
+        if (state.useStripe) {
+          envLines.push('          VITE_STRIPE_PUBLISHABLE_KEY: ${{ secrets.VITE_STRIPE_PUBLISHABLE_KEY }}');
+        }
+
+        var lines = [
+          'name: Deploy Lovable Vite Site to Hostinger',
+          '',
+          'on:',
+          '  push:',
+          '    branches:',
+          '      - ' + branch,
+          '  workflow_dispatch:',
+          '',
+          'jobs:',
+          '  build-and-deploy:',
+          '    runs-on: ubuntu-latest',
+          '    steps:',
+          '      - name: Checkout repository',
+          '        uses: actions/checkout@v4',
+          '',
+          '      - name: Setup Node.js',
+          '        uses: actions/setup-node@v4',
+          '        with:',
+          '          node-version: 20',
+          '          cache: npm',
+          '',
+          '      - name: Install dependencies',
+          '        run: npm ci',
+          '',
+          '      - name: Build production bundle (dist/)',
+          '        run: npm run build'
+        ];
+
+        if (envLines.length > 0) {
+          lines.push('        env:');
+          envLines.forEach(function (l) {
+            lines.push(l);
+          });
+        }
+
+        if (state.useSpa) {
+          lines.push('');
+          lines.push('      - name: Verify .htaccess included in dist');
+          lines.push('        run: test -f dist/.htaccess || cp public/.htaccess dist/.htaccess');
+        }
+
+        lines.push('');
+        if (state.mode === 'ftp') {
+          lines.push('      - name: Sync compiled dist/ to Hostinger via FTPS');
+          lines.push('        uses: SamKirkland/FTP-Deploy-Action@v4.3.5');
+          lines.push('        with:');
+          lines.push('          server: ${{ secrets.FTP_SERVER }}');
+          lines.push('          username: ${{ secrets.FTP_USERNAME }}');
+          lines.push('          password: ${{ secrets.FTP_PASSWORD }}');
+          lines.push('          local-dir: ./dist/');
+          lines.push('          server-dir: ./' + targetDir);
+          lines.push('          protocol: ftps');
+          lines.push('          dangerous-clean-slate: false');
+          if (state.preserveLegacy) {
+            lines.push('          exclude: |');
+            lines.push('            **/.git*');
+            lines.push('            **/wp-content/**');
+            lines.push('            **/wp-admin/**');
+            lines.push('            **/wp-includes/**');
+          } else {
+            lines.push('          exclude: |');
+            lines.push('            **/.git*');
+            lines.push('            **/cgi-bin/**');
+          }
+        } else {
+          var argsFlag = state.preserveLegacy
+            ? '-avz --exclude="wp-*" --exclude="cgi-bin"'
+            : '-avz --delete --exclude="cgi-bin"';
+          lines.push('      - name: Sync compiled dist/ to Hostinger Cloud/VPS via SSH Rsync');
+          lines.push('        uses: easingthemes/ssh-deploy@v5.0.3');
+          lines.push('        with:');
+          lines.push('          SSH_PRIVATE_KEY: ${{ secrets.HOSTINGER_SSH_KEY }}');
+          lines.push('          REMOTE_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}');
+          lines.push('          REMOTE_USER: ${{ secrets.HOSTINGER_SSH_USER }}');
+          lines.push('          REMOTE_PORT: ${{ secrets.HOSTINGER_SSH_PORT }}');
+          lines.push('          SOURCE: "dist/"');
+          lines.push('          ARGS: "' + argsFlag + '"');
+          lines.push('          TARGET: "/home/${{ secrets.HOSTINGER_SSH_USER }}/' + targetDir + '"');
+        }
+
+        return lines.join('\n');
+      }
+
+      function buildHtaccess() {
+        var isSubfolder = state.targetDir.indexOf('/app/') !== -1;
+        var basePath = isSubfolder ? '/app/' : '/';
+        var lines = [
+          '# Place this file at public/.htaccess inside your GitHub repo.',
+          '# Vite copies everything in public/ into dist/ during npm run build.',
+          ''
+        ];
+
+        if (state.useSpa) {
+          lines = lines.concat([
+            '<IfModule mod_rewrite.c>',
+            '  RewriteEngine On',
+            '  RewriteBase ' + basePath,
+            '  RewriteRule ^index\\.html$ - [L]',
+            '  RewriteCond %{REQUEST_FILENAME} !-f',
+            '  RewriteCond %{REQUEST_FILENAME} !-d',
+            '  RewriteCond %{REQUEST_FILENAME} !-l',
+            '  RewriteRule . ' + basePath + 'index.html [L]',
+            '</IfModule>',
+            ''
+          ]);
+        }
+
+        lines = lines.concat([
+          '# Prevent caching stale index.html while caching hashed JS/CSS bundles',
+          '<IfModule mod_headers.c>',
+          '  <FilesMatch "^index\\.html$">',
+          '    Header set Cache-Control "no-cache, no-store, must-revalidate"',
+          '  </FilesMatch>',
+          '  <FilesMatch "\\.(js|css|woff2|svg|png|webp)$">',
+          '    Header set Cache-Control "public, max-age=31536000, immutable"',
+          '  </FilesMatch>',
+          '  Header set X-Content-Type-Options "nosniff"',
+          '  Header set Referrer-Policy "strict-origin-when-cross-origin"',
+          '</IfModule>'
+        ]);
+
+        return lines.join('\n');
+      }
+
+      function buildSecretsRows() {
+        var rows = [];
+        if (state.mode === 'ftp') {
+          rows.push({
+            key: 'FTP_SERVER',
+            loc: 'Hostinger hPanel -> Files -> FTP Accounts -> FTP Hostname or IP',
+            ex: 'ftp.yourdomain.com or 185.x.x.x',
+            scope: 'Deploy transport'
+          });
+          rows.push({
+            key: 'FTP_USERNAME',
+            loc: 'Hostinger hPanel -> Files -> FTP Accounts (create scoped user)',
+            ex: 'u123456789.deploy',
+            scope: 'Deploy transport'
+          });
+          rows.push({
+            key: 'FTP_PASSWORD',
+            loc: 'Password set when creating your scoped FTP user',
+            ex: 'Strong unique password (stored encrypted)',
+            scope: 'Deploy transport'
+          });
+        } else {
+          rows.push({
+            key: 'HOSTINGER_SSH_HOST',
+            loc: 'Hostinger hPanel -> Advanced -> SSH Access -> SSH IP',
+            ex: '195.x.x.x',
+            scope: 'VPS / Cloud Rsync'
+          });
+          rows.push({
+            key: 'HOSTINGER_SSH_USER',
+            loc: 'Hostinger hPanel -> Advanced -> SSH Access -> Username',
+            ex: 'u123456789',
+            scope: 'VPS / Cloud Rsync'
+          });
+          rows.push({
+            key: 'HOSTINGER_SSH_PORT',
+            loc: 'Hostinger hPanel -> Advanced -> SSH Access -> Port',
+            ex: '65002 (Shared/Cloud) or 22 (VPS)',
+            scope: 'VPS / Cloud Rsync'
+          });
+          rows.push({
+            key: 'HOSTINGER_SSH_KEY',
+            loc: 'Private Ed25519 key matching hPanel authorized SSH key',
+            ex: '-----BEGIN OPENSSH PRIVATE KEY----- ...',
+            scope: 'VPS / Cloud Rsync'
+          });
+        }
+
+        if (state.useSupabase) {
+          rows.push({
+            key: 'VITE_SUPABASE_URL',
+            loc: 'Supabase Dashboard -> Project Settings -> Data API -> Project URL',
+            ex: 'https://abcdefghijklmno.supabase.co',
+            scope: 'Vite build env'
+          });
+          rows.push({
+            key: 'VITE_SUPABASE_PUBLISHABLE_KEY',
+            loc: 'Supabase Dashboard -> Project Settings -> API Keys -> anon / public',
+            ex: 'eyJhbGciOiJIUzI1NiIs...',
+            scope: 'Vite build env'
+          });
+        }
+
+        if (state.useStripe) {
+          rows.push({
+            key: 'VITE_STRIPE_PUBLISHABLE_KEY',
+            loc: 'Stripe Dashboard -> Developers -> API keys -> Publishable key',
+            ex: 'pk_live_...',
+            scope: 'Vite build env'
+          });
+        }
+
+        return rows;
+      }
+
+      function renderSecretsTable(tbody, rows) {
+        while (tbody.firstChild) {
+          tbody.removeChild(tbody.firstChild);
+        }
+        rows.forEach(function (item) {
+          var tr = document.createElement('tr');
+
+          var tdKey = document.createElement('td');
+          var code = document.createElement('code');
+          code.className = 'inline-code';
+          code.textContent = item.key;
+          tdKey.appendChild(code);
+
+          var tdLoc = document.createElement('td');
+          tdLoc.textContent = item.loc;
+
+          var tdEx = document.createElement('td');
+          var exCode = document.createElement('code');
+          exCode.className = 'inline-code';
+          exCode.textContent = item.ex;
+          tdEx.appendChild(exCode);
+
+          var tdScope = document.createElement('td');
+          tdScope.textContent = item.scope;
+
+          tr.appendChild(tdKey);
+          tr.appendChild(tdLoc);
+          tr.appendChild(tdEx);
+          tr.appendChild(tdScope);
+          tbody.appendChild(tr);
+        });
+      }
+
+      function renderAll() {
+        ymlOutput.textContent = buildYml();
+        htaccessOutput.textContent = buildHtaccess();
+        var secretRows = buildSecretsRows();
+        renderSecretsTable(secretsPreviewBody, secretRows);
+        renderSecretsTable(secretsMainBody, secretRows);
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        var isFtp = mode === 'ftp';
+        modeFtpBtn.classList.toggle('is-selected', isFtp);
+        modeSshBtn.classList.toggle('is-selected', !isFtp);
+        modeFtpBtn.setAttribute('aria-checked', String(isFtp));
+        modeSshBtn.setAttribute('aria-checked', String(!isFtp));
+        renderAll();
+      }
+
+      function setActiveTab(tab) {
+        state.activeTab = tab;
+        var tabs = [
+          { id: 'yml', btn: tabBtnYml, panel: panelYml },
+          { id: 'htaccess', btn: tabBtnHtaccess, panel: panelHtaccess },
+          { id: 'secrets', btn: tabBtnSecrets, panel: panelSecrets }
+        ];
+        tabs.forEach(function (t) {
+          var active = t.id === tab;
+          t.btn.setAttribute('aria-selected', String(active));
+          t.panel.hidden = !active;
+        });
+        codeActionButtons.hidden = tab === 'secrets';
+      }
+
+      function copyText(text, bannerEl, msg) {
+        function showDone() {
+          bannerEl.textContent = msg;
+          bannerEl.hidden = false;
+          window.setTimeout(function () {
+            bannerEl.hidden = true;
+          }, 2600);
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(showDone).catch(function () {
+            fallbackCopy(text);
+            showDone();
+          });
+        } else {
+          fallbackCopy(text);
+          showDone();
+        }
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+        } catch (err) {
+          /* ignore */
+        }
+        document.body.removeChild(ta);
+      }
+
+      function downloadFile(filename, content) {
+        var blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+        var url = URL.createObjectURL(blob);
+        var link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        window.setTimeout(function () {
+          URL.revokeObjectURL(url);
+        }, 500);
+      }
+
+      function updateReadiness() {
+        state.handoff.repo = chkRepo.checked;
+        state.handoff.hostinger = chkHostinger.checked;
+        state.handoff.env = chkEnv.checked;
+
+        handoffRows.repo.classList.toggle('is-checked', state.handoff.repo);
+        handoffRows.hostinger.classList.toggle('is-checked', state.handoff.hostinger);
+        handoffRows.env.classList.toggle('is-checked', state.handoff.env);
+
+        var count = (state.handoff.repo ? 1 : 0) +
+          (state.handoff.hostinger ? 1 : 0) +
+          (state.handoff.env ? 1 : 0);
+
+        readinessBadge.textContent = count + ' / 3';
+        readinessBarTrack.setAttribute('aria-valuenow', String(count));
+        readinessFill.style.width = Math.round((count / 3) * 100) + '%';
+
+        if (count === 0) {
+          readinessStatusMsg.textContent = 'Check the 3 items in Section 4 to prepare a complete, zero-password-risk handoff note.';
+        } else if (count < 3) {
+          readinessStatusMsg.textContent = count + ' of 3 items ready. Complete the remaining items or copy your current handoff note below.';
+        } else {
+          readinessStatusMsg.textContent = 'All 3 handoff items confirmed. Copy the ready-to-send message below and reply in chat or email.';
+        }
+      }
+
+      modeFtpBtn.addEventListener('click', function () { setMode('ftp'); });
+      modeSshBtn.addEventListener('click', function () { setMode('ssh'); });
+
+      targetDirSelect.addEventListener('change', function () {
+        state.targetDir = targetDirSelect.value;
+        renderAll();
+      });
+
+      branchInput.addEventListener('input', function () {
+        state.branch = branchInput.value;
+        renderAll();
+      });
+
+      optSupabase.addEventListener('change', function () {
+        state.useSupabase = optSupabase.checked;
+        renderAll();
+      });
+
+      optSpa.addEventListener('change', function () {
+        state.useSpa = optSpa.checked;
+        renderAll();
+      });
+
+      optStripe.addEventListener('change', function () {
+        state.useStripe = optStripe.checked;
+        renderAll();
+      });
+
+      optStrictDelete.addEventListener('change', function () {
+        state.preserveLegacy = optStrictDelete.checked;
+        renderAll();
+      });
+
+      tabBtnYml.addEventListener('click', function () { setActiveTab('yml'); });
+      tabBtnHtaccess.addEventListener('click', function () { setActiveTab('htaccess'); });
+      tabBtnSecrets.addEventListener('click', function () { setActiveTab('secrets'); });
+
+      copyActiveBtn.addEventListener('click', function () {
+        if (state.activeTab === 'yml') {
+          copyText(buildYml(), copyFeedbackBanner, 'Copied .github/workflows/deploy-hostinger.yml to clipboard.');
+        } else if (state.activeTab === 'htaccess') {
+          copyText(buildHtaccess(), copyFeedbackBanner, 'Copied public/.htaccess to clipboard.');
+        }
+      });
+
+      downloadActiveBtn.addEventListener('click', function () {
+        if (state.activeTab === 'yml') {
+          downloadFile('deploy-hostinger.yml', buildYml());
+        } else if (state.activeTab === 'htaccess') {
+          downloadFile('.htaccess', buildHtaccess());
+        }
+      });
+
+      chkRepo.addEventListener('change', updateReadiness);
+      chkHostinger.addEventListener('change', updateReadiness);
+      chkEnv.addEventListener('change', updateReadiness);
+
+      copyHandoffBtn.addEventListener('click', function () {
+        var modeLabel = state.mode === 'ftp'
+          ? 'Shared / Business Web Hosting (FTPS)'
+          : 'Cloud / VPS Hosting (SSH + Rsync)';
+        var summary = [
+          'Hi Rizqi, here are my Hostinger + Lovable GitHub details:',
+          '- Hosting Mode: ' + modeLabel,
+          '- Target Directory: ' + normalizeDir(state.targetDir),
+          '- Git Branch: ' + sanitizeBranch(state.branch),
+          '- GitHub Collaborator Invite Sent (' + (state.handoff.repo ? 'Ready' : 'Pending') + '): [paste repo URL]',
+          '- Hostinger Scoped Access (' + (state.handoff.hostinger ? 'Ready' : 'Pending') + '): [hPanel invite or scoped FTP account ready]',
+          '- Domain & Public Env Keys (' + (state.handoff.env ? 'Ready' : 'Pending') + '): [paste live domain URL]'
+        ].join('\n');
+        copyText(summary, handoffToast, 'Handoff summary copied to clipboard.');
+      });
+
+      mobileMenuBtn.addEventListener('click', function () {
+        var open = leftRail.classList.toggle('is-open');
+        mobileMenuBtn.setAttribute('aria-expanded', String(open));
+      });
+
+      leftLinks.forEach(function (link) {
+        link.addEventListener('click', function () {
+          leftLinks.forEach(function (el) { el.classList.remove('is-active'); });
+          link.classList.add('is-active');
+          if (window.innerWidth <= 900) {
+            leftRail.classList.remove('is-open');
+            mobileMenuBtn.setAttribute('aria-expanded', 'false');
+          }
+        });
+      });
+
+      if ('IntersectionObserver' in window) {
+        var sections = document.querySelectorAll('.doc-section');
+        var observer = new IntersectionObserver(function (entries) {
+          entries.forEach(function (entry) {
+            if (entry.isIntersecting) {
+              var id = entry.target.getAttribute('id');
+              leftLinks.forEach(function (l) {
+                l.classList.toggle('is-active', l.getAttribute('data-section-link') === id);
+              });
+            }
+          });
+        }, { rootMargin: '-20% 0px -65% 0px', threshold: 0.01 });
+
+        sections.forEach(function (s) { observer.observe(s); });
+      }
+
+      renderAll();
+      setActiveTab('yml');
+      updateReadiness();
+    })();
+  </script>
+</body>
+</html>
